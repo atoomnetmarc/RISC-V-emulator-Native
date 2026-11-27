@@ -41,12 +41,12 @@ if(RVE_HAS_C2X)
 endif()
 
 set(RVE_EXTRA_DEFINES ""
-    CACHE STRING "Additional emulator defines, e.g. -DRVE_E_M=1;-DRVE_E_ZBA=1")
+    CACHE STRING "Additional emulator defines, e.g. -DRVE_E_M=1;-DRVE_E_Zba=1")
 separate_arguments(RVE_EXTRA_DEFINES)
 target_compile_definitions(program PRIVATE
-  RVE_E_HOOK=1
-  RVE_E_DISASM=1
-  RVE_E_MISALIGNED=1
+  RVE_FEATURE_HOOK=1
+  RVE_FEATURE_DISASM=1
+  RVE_E_Zicclsm=1
   ${RVE_EXTRA_DEFINES}
 )
 

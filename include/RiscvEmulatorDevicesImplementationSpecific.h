@@ -332,7 +332,7 @@ static inline void RiscvDevicesTick(RiscvEmulatorState_t *state) {
     plic_set_pending(&plic, 4, uart16550_irq_pending(&uart));
     plic_set_pending(&plic, 5, virtio_rng_irq_pending(&virtio_rng));
 
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
     if (clint_timer_pending(&clint)) {
         state->csr.mip_platform |= (1u << 7);
     } else {
@@ -351,7 +351,7 @@ static inline void RiscvDevicesTick(RiscvEmulatorState_t *state) {
         state->csr.mip_platform &= ~(1u << 11);
     }
 
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
     if (plic_irq_pending(&plic, 1)) {
         state->csr.mip_platform |= (1u << 9);
     } else {

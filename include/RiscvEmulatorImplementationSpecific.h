@@ -89,9 +89,9 @@ static inline bool RiscvEmulatorStore(uint32_t address, const void *source, uint
 static inline void RiscvEmulatorIllegalInstruction(RiscvEmulatorState_t *state __attribute__((unused))) {
 
     // When there is no trap handler, stop the emulation.
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
     if (state->csr.mtvec.base == 0
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
         && state->csr.stvec.base == 0
 #endif
     )
@@ -109,9 +109,9 @@ static inline void RiscvEmulatorIllegalInstruction(RiscvEmulatorState_t *state _
  * handler. A real kernel installs mtvec and expects the ECALL to trap.
  */
 static inline void RiscvEmulatorHandleECALL(RiscvEmulatorState_t *state) {
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
     if (state->csr.mtvec.base != 0
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
         || state->csr.stvec.base != 0
 #endif
     ) {

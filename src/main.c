@@ -132,7 +132,7 @@ static size_t load_count = 0;
 // library renders each instruction via the shape functions; this override
 // sends the fragments to stdout. The verbose gate lives here (a consumer
 // concern): when tracing is off every call becomes a no-op.
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
 void RiscvEmulatorDisasmPrintf(const char *fmt, ...) {
     if (verbose == 0 || loopcounter < verbose_start) {
         return;
@@ -144,7 +144,7 @@ void RiscvEmulatorDisasmPrintf(const char *fmt, ...) {
 }
 #endif
 
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
 // Return the raw 32-bit value of a packed CSR struct.
 static uint32_t csr_raw(const void *csr) {
     uint32_t value;
@@ -209,8 +209,8 @@ static const char *trap_cause_name(uint32_t code, uint8_t interrupt) {
 
 // Print the machine CSRs and the key registers at a trap.
 static void print_trap(const RiscvEmulatorState_t *state) {
-#if (RVE_E_ZICSR == 1)
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Zicsr == 1)
+#if (RVE_E_Sv32 == 1)
     if (state->privilege == 1) {
         uint32_t scause = csr_raw(&state->csr.scause);
         uint32_t stvec = ((uint32_t)state->csr.stvec.base << 2) | state->csr.stvec.mode;
@@ -252,7 +252,7 @@ static void dump_registers(const RiscvEmulatorState_t *state) {
         printf("x%-2d %-4s = 0x%08X\n", i, names[i], state->reg.x[i]);
     }
     printf("pc   = 0x%08X\n", state->programcounter);
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
     printf("mstatus = 0x%08X mcause = 0x%08X mepc = 0x%08X mtval = 0x%08X\n",
            csr_raw(&state->csr.mstatus), csr_raw(&state->csr.mcause),
            state->csr.mepc, state->csr.mtval);
@@ -459,10 +459,10 @@ static bool snapshot_write(const char *prefix) {
     snapshot_u32("isa.m", RVE_E_M);
     snapshot_u32("isa.a", RVE_E_A);
     snapshot_u32("isa.c", RVE_E_C);
-    snapshot_u32("isa.zicsr", RVE_E_ZICSR);
-    snapshot_u32("isa.zicntr", RVE_E_ZICNTR);
-    snapshot_u32("isa.sv32", RVE_E_SV32);
-    snapshot_u32("isa.zalrsc", RVE_E_ZALRSC);
+    snapshot_u32("isa.zicsr", RVE_E_Zicsr);
+    snapshot_u32("isa.zicntr", RVE_E_Zicntr);
+    snapshot_u32("isa.sv32", RVE_E_Sv32);
+    snapshot_u32("isa.zalrsc", RVE_E_Zalrsc);
 
     snapshot_u32("cpu.pc", RiscvEmulatorState.programcounter);
     snapshot_u32("cpu.next_pc", RiscvEmulatorState.programcounternext);
@@ -476,18 +476,18 @@ static bool snapshot_write(const char *prefix) {
         snprintf(key, sizeof(key), "cpu.x%u", i);
         snapshot_u32(key, RiscvEmulatorState.reg.x[i]);
     }
-#if (RVE_E_ZALRSC == 1)
+#if (RVE_E_Zalrsc == 1)
     snapshot_u8("cpu.reservation_valid", RiscvEmulatorState.reservationvalid);
     snapshot_u32("cpu.reservation_address", RiscvEmulatorState.reservationaddress);
 #endif
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     snapshot_u8("cpu.instruction_handled", RiscvEmulatorState.instructionhandled);
 #endif
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
     snapshot_u8("cpu.privilege", RiscvEmulatorState.privilege);
     snapshot_u8("cpu.waiting", RiscvEmulatorState.waiting);
     snapshot_u8("cpu.wfi_timeout", RiscvEmulatorState.wfi_timeout);
-#if (RVE_E_ZICNTR == 1)
+#if (RVE_E_Zicntr == 1)
     snapshot_u8("cpu.counter_written", RiscvEmulatorState.counterwritten);
 #endif
     snapshot_u32("csr.mhartid", csr_raw(&RiscvEmulatorState.csr.mhartid));
@@ -520,7 +520,7 @@ static bool snapshot_write(const char *prefix) {
     snapshot_u32("csr.satp", csr_raw(&RiscvEmulatorState.csr.satp));
     snapshot_u32("csr.zeroreg", RiscvEmulatorState.csr.zeroreg);
     snapshot_u32("csr.mcounteren", RiscvEmulatorState.csr.mcounteren);
-#if (RVE_E_ZICNTR == 1)
+#if (RVE_E_Zicntr == 1)
     snapshot_u64("csr.cycle", RiscvEmulatorState.csr.cycle);
     snapshot_u64("csr.time", RiscvEmulatorState.csr.time);
     snapshot_u64("csr.instret", RiscvEmulatorState.csr.instret);
@@ -724,7 +724,7 @@ static bool json_bytes(const char *json, const char *key, uint8_t *bytes, size_t
 /**
  * Writes a 32-bit value into a packed CSR field.
  */
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
 /**
  * Writes a 32-bit value into a packed CSR field by byte offset.
  */
@@ -732,7 +732,7 @@ static void csr_set_u32(size_t offset, uint32_t value) {
     memcpy((uint8_t *)&RiscvEmulatorState.csr + offset, &value, sizeof(value));
 }
 
-#if (RVE_E_ZICNTR == 1)
+#if (RVE_E_Zicntr == 1)
 /**
  * Writes a 64-bit value into a packed CSR field by byte offset.
  */
@@ -846,10 +846,10 @@ static bool snapshot_restore(const char *prefix) {
     ok = json_u32(text, "isa.m", &isa_m) && isa_m == RVE_E_M &&
          json_u32(text, "isa.a", &isa_a) && isa_a == RVE_E_A &&
          json_u32(text, "isa.c", &isa_c) && isa_c == RVE_E_C &&
-         json_u32(text, "isa.zicsr", &isa_zicsr) && isa_zicsr == RVE_E_ZICSR &&
-         json_u32(text, "isa.zicntr", &isa_zicntr) && isa_zicntr == RVE_E_ZICNTR &&
-         json_u32(text, "isa.sv32", &isa_sv32) && isa_sv32 == RVE_E_SV32 &&
-         json_u32(text, "isa.zalrsc", &isa_zalrsc) && isa_zalrsc == RVE_E_ZALRSC;
+         json_u32(text, "isa.zicsr", &isa_zicsr) && isa_zicsr == RVE_E_Zicsr &&
+         json_u32(text, "isa.zicntr", &isa_zicntr) && isa_zicntr == RVE_E_Zicntr &&
+         json_u32(text, "isa.sv32", &isa_sv32) && isa_sv32 == RVE_E_Sv32 &&
+         json_u32(text, "isa.zalrsc", &isa_zalrsc) && isa_zalrsc == RVE_E_Zalrsc;
     if (!ok) {
         printf("Snapshot %s was written with a different ISA configuration.\n", json_path);
         free(text);
@@ -871,18 +871,18 @@ static bool snapshot_restore(const char *prefix) {
         snprintf(key, sizeof(key), "cpu.x%u", i);
         ok = json_u32(text, key, &RiscvEmulatorState.reg.x[i]) && ok;
     }
-#if (RVE_E_ZALRSC == 1)
+#if (RVE_E_Zalrsc == 1)
     ok = json_u8(text, "cpu.reservation_valid", &RiscvEmulatorState.reservationvalid) && ok;
     ok = json_u32(text, "cpu.reservation_address", &RiscvEmulatorState.reservationaddress) && ok;
 #endif
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     ok = json_u8(text, "cpu.instruction_handled", &RiscvEmulatorState.instructionhandled) && ok;
 #endif
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
     ok = json_u8(text, "cpu.privilege", &RiscvEmulatorState.privilege) && ok;
     ok = json_u8(text, "cpu.waiting", &RiscvEmulatorState.waiting) && ok;
     ok = json_u8(text, "cpu.wfi_timeout", &RiscvEmulatorState.wfi_timeout) && ok;
-#if (RVE_E_ZICNTR == 1)
+#if (RVE_E_Zicntr == 1)
     ok = json_u8(text, "cpu.counter_written", &RiscvEmulatorState.counterwritten) && ok;
 #endif
 #define RESTORE_CSR(field)                                \
@@ -922,7 +922,7 @@ static bool snapshot_restore(const char *prefix) {
     RESTORE_CSR(zeroreg);
     RESTORE_CSR(mcounteren);
 #undef RESTORE_CSR
-#if (RVE_E_ZICNTR == 1)
+#if (RVE_E_Zicntr == 1)
 #define RESTORE_CSR64(field)                              \
     do {                                                  \
         uint64_t value;                                   \
