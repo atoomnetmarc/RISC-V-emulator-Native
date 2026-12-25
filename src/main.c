@@ -566,7 +566,6 @@ static bool snapshot_write(const char *prefix) {
     snapshot_virtio_mmio("virtio_blk", &virtio_blk.mmio);
     snapshot_u64("virtio_blk.capacity", virtio_blk.capacity);
     snapshot_virtio_mmio("virtio_console", &virtio_console.mmio);
-    snapshot_bytes("virtio_console.config", virtio_console.config, VIRTIO_CONSOLE_CONFIG_SIZE);
     snapshot_bytes("virtio_console.rx_fifo", virtio_console.rx_fifo, VIRTIO_CONSOLE_RX_FIFO_SIZE);
     snapshot_u8("virtio_console.rx_read", virtio_console.rx_read);
     snapshot_u8("virtio_console.rx_write", virtio_console.rx_write);
@@ -972,7 +971,6 @@ static bool snapshot_restore(const char *prefix) {
     ok = restore_mmio(text, "virtio_blk", &virtio_blk.mmio) && ok;
     ok = json_u64(text, "virtio_blk.capacity", &virtio_blk.capacity) && ok;
     ok = restore_mmio(text, "virtio_console", &virtio_console.mmio) && ok;
-    ok = json_bytes(text, "virtio_console.config", virtio_console.config, VIRTIO_CONSOLE_CONFIG_SIZE) && ok;
     ok = json_bytes(text, "virtio_console.rx_fifo", virtio_console.rx_fifo, VIRTIO_CONSOLE_RX_FIFO_SIZE) && ok;
     ok = json_u8(text, "virtio_console.rx_read", &virtio_console.rx_read) && ok;
     ok = json_u8(text, "virtio_console.rx_write", &virtio_console.rx_write) && ok;
@@ -1591,8 +1589,8 @@ int main(int argc, char *argv[]) {
         return 2;
     }
 
-    // Publish the host size before the first instruction. A restored snapshot
-    // carries its own size, which is replaced by the current terminal size.
+    // Publish the host size before the first instruction. A snapshot does not
+    // carry a terminal size.
     update_terminal_size();
 
     // maxloopcounter is 0 (the default) unless -m <N> is given, meaning the
