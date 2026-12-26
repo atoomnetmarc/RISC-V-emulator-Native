@@ -1,8 +1,6 @@
 # CMake
 
-PlatformIO-free build with pluggable compilers. Requires CMake ≥ 3.25 and a
-C2x-capable compiler; uses ccache when available. All paths below are relative
-to the repository root.
+This builds the emulator without PlatformIO, with a compiler of your choice. You need CMake 3.25 or newer and a compiler that supports C2x. CMake uses ccache when it is available. All paths and commands below are relative to the root of the repository.
 
 ## Build one combination
 
@@ -11,17 +9,18 @@ cmake -B build/gcc/RV32I -S cmake -DCMAKE_C_COMPILER=gcc-13 -DRVE_EXTRA_DEFINES=
 cmake --build build/gcc/RV32I
 ```
 
-Binary: `binaries/<compiler-tag>/<name>`, listing next to it in the build dir.
-Relevant cache variables: `RVE_EMULATOR_DIR` (default `../RISC-V-emulator`),
-`RVE_EXTRA_DEFINES` (`;`-separated `-D` flags), `RVE_COMPILER_TAG`,
-`RVE_BINARY_NAME`.
+The binary is `binaries/<compiler-tag>/<name>`. The listing is in the build directory. You can set these cache variables:
+
+| Variable | Meaning |
+| :-- | :-- |
+| `RVE_EMULATOR_DIR` | Location of the emulator library, default `../RISC-V-emulator` |
+| `RVE_EXTRA_DEFINES` | Extra `-D` flags, separated by `;` |
+| `RVE_COMPILER_TAG` | Name of the compiler directory in `binaries/` |
+| `RVE_BINARY_NAME` | Name of the binary |
 
 ## Full matrix
 
-[run-matrix.py](run-matrix.py) builds every combination of
-[isa-combinations.cmake](isa-combinations.cmake) (generated, see below), one
-build dir per combination, in parallel, with a summary and non-zero exit on
-failure:
+[run-matrix.py](run-matrix.py) builds every combination in `isa-combinations.cmake`, a generated file (see below). It builds in parallel, with one build directory per combination, and ends with a summary. The exit code is non-zero when a build fails.
 
 ```
 cmake/run-matrix.py gcc-13            # whole matrix with one compiler
@@ -30,8 +29,7 @@ cmake/run-matrix.py gcc --only RV32IM RV32IB
 cmake/run-matrix.py gcc --jobs 8
 ```
 
-Run this (and `pio run`) after every source change; the matrix catches
-compiler-specific warnings gcc alone won't.
+Run this and `pio run` after every source change. The matrix catches compiler-specific warnings that gcc alone misses.
 
 ## Regenerate combinations
 
@@ -39,11 +37,6 @@ compiler-specific warnings gcc alone won't.
 python3 generate-isa-extension-combination.py --cmake cmake/isa-combinations.cmake
 ```
 
-`run-matrix.py` regenerates this file automatically when missing or stale.
-GCC-only flags (`-fno-reorder-blocks`, `-Wno-packed-bitfield-compat`) are
-filtered per compiler via `check_c_compiler_flag()`; no per-compiler config
-needed.
+`run-matrix.py` does this automatically when the file is missing or out of date. CMake skips GCC-only flags (`-fno-reorder-blocks`, `-Wno-packed-bitfield-compat`) for compilers that do not support them.
 
-Intel oneAPI `icx` is supported. When `icx` is not on the PATH,
-[run-matrix.py](run-matrix.py) sources `/opt/intel/oneapi/setvars.sh`
-automatically, so no manual environment setup is needed.
+You can also use Intel oneAPI `icx`. When `icx` is not on the PATH, [run-matrix.py](run-matrix.py) loads `/opt/intel/oneapi/setvars.sh` for you.
