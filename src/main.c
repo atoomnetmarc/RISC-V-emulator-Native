@@ -907,6 +907,7 @@ static bool snapshot_restore(const char *prefix) {
     RESTORE_CSR(mip);
     RESTORE_CSR(mip_platform);
     RESTORE_CSR(mip_platform_software);
+    RiscvEmulatorState.interruptchanged = 1;
     RESTORE_CSR(pmpcfg0);
     RESTORE_CSR(pmpaddr0);
     RESTORE_CSR(mnstatus);

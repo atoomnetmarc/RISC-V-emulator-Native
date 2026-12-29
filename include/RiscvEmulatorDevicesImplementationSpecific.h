@@ -362,6 +362,7 @@ static inline void RiscvDevicesTick(RiscvEmulatorState_t *state) {
     // The simple interrupt generator adds the platform bits that software
     // raises through the ACT macros.
     state->csr.mip_platform |= sig_pending;
+    state->interruptchanged = 1;
 #else
     (void)state;
 #endif
